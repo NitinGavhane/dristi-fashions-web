@@ -108,7 +108,7 @@ export const WishlistPage: React.FC<WishlistPageProps> = ({ onNavigate }) => {
               </button>
 
               <div className="mt-3 pt-3 border-t border-[#c6c5d0]/30 flex items-center justify-between gap-2">
-                <span className="font-serif font-bold text-base text-[#0d1648]">{formatCurrency(item.price)}</span>
+                <span className="font-sans font-bold text-base text-[#0d1648] tracking-tight">{formatCurrency(item.price)}</span>
                 <button
                   onClick={() => onNavigate(`/product/${item.productId}`)}
                   className="text-[10px] font-bold uppercase tracking-wider text-[#755b00] hover:underline"

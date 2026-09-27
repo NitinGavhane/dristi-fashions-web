@@ -136,7 +136,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, onNavigate })
         </div>
 
         <div className="mt-3 pt-3 border-t border-[#c6c5d0]/30 flex items-baseline gap-2">
-          <span className="font-serif font-bold text-base text-[#0d1648]">{formatCurrency(product.price)}</span>
+          <span className="font-sans font-bold text-base text-[#0d1648] tracking-tight">{formatCurrency(product.price)}</span>
           {product.mrp > product.price && (
             <span className="text-xs text-[#767680] line-through font-sans">{formatCurrency(product.mrp)}</span>
           )}

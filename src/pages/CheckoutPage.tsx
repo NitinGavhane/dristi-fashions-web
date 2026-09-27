@@ -376,7 +376,7 @@ export const CheckoutPage: React.FC<CheckoutPageProps> = ({ onNavigate }) => {
 
             <div className="flex justify-between items-baseline pt-4 border-t border-[#c6c5d0]/40">
               <span className="font-serif font-bold text-[#0d1648]">Total Payable</span>
-              <span className="font-serif text-2xl font-bold text-[#0d1648]">{formatCurrency(totals.grandTotal)}</span>
+              <span className="font-sans text-2xl font-bold text-[#0d1648] tracking-tight">{formatCurrency(totals.grandTotal)}</span>
             </div>
 
             <button

@@ -382,7 +382,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ productId,
           {/* Price */}
           <div className="mt-5 pb-5 border-b border-[#c6c5d0]/40">
             <div className="flex items-baseline gap-3">
-              <span className="font-serif text-3xl font-bold text-[#0d1648]">{formatCurrency(unitPrice)}</span>
+              <span className="font-sans text-3xl font-bold text-[#0d1648] tracking-tight">{formatCurrency(unitPrice)}</span>
               {product.mrp > unitPrice && (
                 <>
                   <span className="text-sm text-[#767680] line-through font-sans">{formatCurrency(product.mrp)}</span>
