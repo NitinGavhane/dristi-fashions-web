@@ -307,3 +307,24 @@ async function requestUpload<T>(path: string, file: File): Promise<T> {
 export function apiUploadReturnEvidence(file: File): Promise<{ url: string }> {
   return requestUpload<{ url: string }>('/api/v1/upload/return-evidence', file);
 }
+
+/**
+ * Fire-and-forget click-path tracking (POST /api/v1/activity/track).
+ *
+ * Lives here because baseUrl/accessToken are module-private. Deliberately
+ * returns nothing, never parses the response and swallows every error — an
+ * analytics event must never surface as a user-facing failure. `keepalive`
+ * lets the request survive the page unloading mid-send.
+ */
+export function postTracking(path: string, body: Record<string, unknown>): void {
+  try {
+    void fetch(`${baseUrl}${path}`, {
+      method: 'POST',
+      headers: headers(),
+      body: JSON.stringify(body),
+      keepalive: true,
+    }).catch(() => {});
+  } catch {
+    /* tracking must never throw */
+  }
+}

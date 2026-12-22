@@ -20,6 +20,7 @@ import {
   mapWishlistItem,
 } from '../lib/mappers';
 import { orderTotals } from '../lib/pricing';
+import { trackEvent } from '../lib/track';
 import type {
   Address,
   AddressInput,
@@ -702,6 +703,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           ];
         });
         showToast('Added to Bag', `${product.title} added to your bag.`, 'success');
+        trackEvent('add_to_cart', { productId: product.id });
         return true;
       }
 
@@ -709,6 +711,7 @@ export const StoreProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         const data = await cartApi.add(product.id, variantId, quantity);
         setCart((data.items ?? []).map(mapCartItem));
         showToast('Added to Bag', `${product.title} added to your bag.`, 'success');
+        trackEvent('add_to_cart', { productId: product.id });
         return true;
       } catch (err) {
         showToast('Could Not Add to Bag', errorMessage(err), 'error');

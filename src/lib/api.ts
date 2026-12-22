@@ -455,3 +455,10 @@ export const deliveryApi = {
     return apiGet<ApiDeliverySettings>('/api/v1/delivery');
   },
 };
+
+/** The admin-editable privacy policy (markdown-lite content). */
+export const policyApi = {
+  privacy() {
+    return apiGet<{ content: string; updatedAt: string | null }>('/api/v1/policy/privacy');
+  },
+};

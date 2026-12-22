@@ -7,6 +7,7 @@ import { catalogApi, type ProductQuery } from '../lib/api';
 import { formatCurrency } from '../lib/format';
 import { mapCategory, mapProduct } from '../lib/mappers';
 import { useAsync } from '../lib/useAsync';
+import { trackEvent } from '../lib/track';
 import type { GenderCategory } from '../types';
 
 interface SearchPageProps {
@@ -63,6 +64,13 @@ export const SearchPage: React.FC<SearchPageProps> = ({ currentPath, onNavigate 
   }, [params]);
 
   const debouncedSearch = useDebounced(searchQuery);
+
+  // The debounced value is what actually reaches the API, so it — not every
+  // keystroke — is the click-path's search step.
+  useEffect(() => {
+    const q = debouncedSearch.trim();
+    if (q) trackEvent('search', { searchQuery: q });
+  }, [debouncedSearch]);
 
   const categories = useAsync(() => catalogApi.listCategories(), []);
 

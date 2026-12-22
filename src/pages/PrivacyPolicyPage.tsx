@@ -1,5 +1,7 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { ArrowLeft, Mail, Phone, ShieldCheck, User } from 'lucide-react';
+import { policyApi } from '../lib/api';
+import { parsePolicyContent } from '../lib/markdownLite';
 
 interface PrivacyPolicyPageProps {
   onNavigate: (path: string) => void;
@@ -11,7 +13,12 @@ interface Section {
   bullets?: string[];
 }
 
-const SECTIONS: Section[] = [
+/**
+ * The store's standard policy, used until (and unless) the admin-edited
+ * version loads. When the API works, the DB text wins; when it is down or
+ * empty, this fallback keeps the page a real policy rather than a blank page.
+ */
+const FALLBACK_SECTIONS: Section[] = [
   {
     heading: '1. Who We Are',
     paragraph:
@@ -84,6 +91,25 @@ const SECTIONS: Section[] = [
 ];
 
 export const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({ onNavigate }) => {
+  const [sections, setSections] = useState<Section[] | null>(null);
+
+  useEffect(() => {
+    let live = true;
+    policyApi
+      .privacy()
+      .then(data => {
+        // Only replace the fallback with a parse that actually found sections.
+        const parsed = data.content ? parsePolicyContent(data.content) : [];
+        if (live && parsed.length > 0) setSections(parsed);
+      })
+      .catch(() => {
+        /* offline or endpoint down — the fallback text stands */
+      });
+    return () => {
+      live = false;
+    };
+  }, []);
+
   return (
     <div className="min-h-screen max-w-4xl mx-auto px-4 py-8 space-y-8">
       <button
@@ -106,7 +132,7 @@ export const PrivacyPolicyPage: React.FC<PrivacyPolicyPageProps> = ({ onNavigate
       </div>
 
       <div className="bg-white rounded-2xl p-6 sm:p-10 shadow-lg border border-[#c6c5d0]/30 space-y-8 text-xs font-sans leading-relaxed text-[#46464f]">
-        {SECTIONS.map(s => (
+        {(sections ?? FALLBACK_SECTIONS).map(s => (
           <section key={s.heading} className="space-y-2">
             <h2 className="font-serif text-xl font-bold text-[#0d1648]">{s.heading}</h2>
             {s.paragraph && <p>{s.paragraph}</p>}

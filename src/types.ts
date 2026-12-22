@@ -92,6 +92,11 @@ export interface ApiProductListItem {
   isPopular: boolean;
   isReplaceable: boolean;
   isReturnable: boolean;
+  isActive?: boolean;
+  featureNote?: string | null;
+  returnNote?: string | null;
+  replaceNote?: string | null;
+  activeNote?: string | null;
 }
 
 /** `GET /products/{id}` — the list row plus variants, all images/videos and GST rates. */
@@ -276,6 +281,12 @@ export interface ApiReferralStats {
   commissionPercentage: number;
   programmeEnabled: boolean;
   shareBaseUrl: string;
+  referralPoints: number;
+  pointsRedeemed: boolean;
+  pointsValue: number;
+  redeemAfterOrders: number;
+  signupBonusAmount: number;
+  completedReferredOrders: number;
 }
 
 export interface ApiReferralHistoryItem {
@@ -357,6 +368,11 @@ export interface Product {
   isFeatured: boolean;
   isReturnable: boolean;
   isReplaceable: boolean;
+  isActive: boolean;
+  featureNote: string | null;
+  returnNote: string | null;
+  replaceNote: string | null;
+  activeNote: string | null;
   rating: number;
   reviewCount: number;
   /** Only present on the detail response; the list endpoint omits them. */

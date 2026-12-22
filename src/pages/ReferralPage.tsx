@@ -91,7 +91,16 @@ export const ReferralPage: React.FC<ReferralPageProps> = ({ onNavigate }) => {
     { icon: Award, label: 'Total Earned', value: formatCurrency(data.totalEarnings) },
     { icon: Gift, label: 'Awaiting Approval', value: formatCurrency(data.pendingEarnings) },
     { icon: MousePointerClick, label: 'Link Clicks', value: String(data.totalClicks) },
+    { icon: Award, label: 'Signup Points', value: data.pointsRedeemed ? 'Redeemed' : String(data.referralPoints ?? 0) },
+    {
+      icon: Gift,
+      label: 'Approved Referred Orders',
+      value: `${data.completedReferredOrders ?? 0}/${data.redeemAfterOrders ?? 25}`,
+    },
   ];
+  const redeemAfter = data.redeemAfterOrders ?? 25;
+  const completed = data.completedReferredOrders ?? 0;
+  const progress = Math.min(100, Math.round((completed / Math.max(1, redeemAfter)) * 100));
 
   return (
     <div className="min-h-screen max-w-4xl mx-auto px-4 py-8 space-y-6">
@@ -169,6 +178,27 @@ export const ReferralPage: React.FC<ReferralPageProps> = ({ onNavigate }) => {
           </div>
         ))}
       </div>
+
+      {/* Signup points */}
+      <section className="bg-white rounded-xl border border-[#c6c5d0]/30 shadow-sm p-4 sm:p-6">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h2 className="font-serif text-lg font-bold text-[#0d1648]">Signup rewards</h2>
+            <p className="text-xs text-[#767680] font-sans mt-1 leading-relaxed">
+              Every friend who signs up earns you {data.referralPoints ?? 0} points worth{' '}
+              {formatCurrency(data.pointsValue ?? 1)} each. After {redeemAfter} approved referred orders,
+              your points are redeemed automatically and your friend receives{' '}
+              {formatCurrency(data.signupBonusAmount ?? 0)} signup credit.
+            </p>
+          </div>
+          <span className="shrink-0 text-[10px] font-bold uppercase tracking-wider text-[#755b00] bg-[#fff4d6] rounded-full px-3 py-1">
+            {data.pointsRedeemed ? 'Points redeemed' : `${completed} of ${redeemAfter} orders`}
+          </span>
+        </div>
+        <div className="mt-4 h-2 rounded-full bg-[#f4f2ff] overflow-hidden">
+          <div className="h-full rounded-full bg-[#fed255]" style={{ width: `${progress}%` }} />
+        </div>
+      </section>
 
       {/* History */}
       <section className="bg-white rounded-xl border border-[#c6c5d0]/30 shadow-sm p-4 sm:p-6">

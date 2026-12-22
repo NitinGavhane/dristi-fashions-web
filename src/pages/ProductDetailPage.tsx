@@ -17,6 +17,7 @@ import {
 import { ProductCard } from '../components/common/ProductCard';
 import { ErrorState, ProductGridSkeleton, Spinner } from '../components/common/States';
 import { useStore } from '../context/StoreContext';
+import { trackEvent } from '../lib/track';
 import { catalogApi, referralApi, reviewApi } from '../lib/api';
 import { errorMessage } from '../lib/apiClient';
 import { formatCurrency, formatDate } from '../lib/format';
@@ -68,6 +69,11 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ productId,
       // Storage unavailable (private mode) — registration just won't prefill.
     }
     referralApi.trackClick(productId, ref.toUpperCase()).catch(() => {});
+  }, [productId]);
+
+  // One click-path step per product viewed (fire-and-forget analytics).
+  useEffect(() => {
+    trackEvent('product_view', { productId });
   }, [productId]);
 
   // Preselect the only option when there is just one, so a single-size piece
@@ -583,6 +589,20 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ productId,
               <p className="text-sm text-[#46464f] font-sans leading-relaxed whitespace-pre-line">
                 {product.description || 'No description has been provided for this piece yet.'}
               </p>
+
+              {[
+                { on: product.isFeatured, note: product.featureNote, title: 'Why this stands out' },
+                { on: product.isReturnable, note: product.returnNote, title: 'Returns' },
+                { on: product.isReplaceable, note: product.replaceNote, title: 'Replacement' },
+                { on: product.isActive, note: product.activeNote, title: 'Availability' },
+              ]
+                .filter(n => n.on && n.note?.trim())
+                .map(n => (
+                  <div key={n.title} className="rounded-xl border border-[#fed255]/50 bg-[#fffaf0] p-4">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-[#755b00] font-sans">{n.title}</p>
+                    <p className="mt-1 text-sm text-[#46464f] font-sans leading-relaxed whitespace-pre-line">{n.note!.trim()}</p>
+                  </div>
+                ))}
 
               <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3 text-xs font-sans pt-5 border-t border-[#c6c5d0]/30">
                 {[

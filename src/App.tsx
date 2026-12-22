@@ -35,6 +35,7 @@ import { TermsConditionsPage } from './pages/TermsConditionsPage';
 import { LoyaltyProgramPage } from './pages/LoyaltyProgramPage';
 import { FaqPage } from './pages/FaqPage';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { trackEvent } from './lib/track';
 
 /** Screens rendered without the storefront chrome. */
 const AUTH_PATHS = ['/login', '/register', '/otp-verification', '/forgot-password', '/reset-password'];
@@ -49,6 +50,14 @@ export default function App() {
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
+
+  // Every navigation funnels through currentPath, so this one effect covers
+  // page views for the whole storefront. The query string is noise — the
+  // route alone is the click-path step.
+  const pathnameForTrack = currentPath.split('?')[0];
+  useEffect(() => {
+    trackEvent('page_view', { route: pathnameForTrack });
+  }, [pathnameForTrack]);
 
   const navigate = useCallback((path: string) => {
     window.history.pushState({}, '', path);
